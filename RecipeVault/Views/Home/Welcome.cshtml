@@ -1,0 +1,87 @@
+@model RecipeVault.ViewModels.Home.WelcomeViewModel
+@{
+    ViewData["Title"] = "Welcome";
+    bool isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="hero text-center">
+    <div style="font-size: 4rem;">🍲</div>
+    <h1 class="display-4 fw-bold">Welcome to RecipeVault</h1>
+    <p class="lead text-muted mx-auto" style="max-width: 600px;">
+        A place to keep the dishes you love, discover what other cooks are making
+        and rate the recipes you have tried.
+    </p>
+    <div class="d-flex gap-2 justify-content-center mt-4 flex-wrap">
+        @if (isSignedIn)
+        {
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">Go to my vault</a>
+            <a asp-controller="Recipe" asp-action="Index" class="btn btn-outline-secondary btn-lg">Browse recipes</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Create a free account</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Log in</a>
+            <a asp-controller="Recipe" asp-action="Index" class="btn btn-link btn-lg">Just browse →</a>
+        }
+    </div>
+</section>
+
+<section class="row text-center g-3 mt-4">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="display-6 fw-bold">@Model.RecipeCount</div>
+            <div class="text-muted">recipe@(Model.RecipeCount == 1 ? "" : "s")</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="display-6 fw-bold">@Model.CuisineCount</div>
+            <div class="text-muted">cuisine@(Model.CuisineCount == 1 ? "" : "s")</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="display-6 fw-bold">@Model.ReviewCount</div>
+            <div class="text-muted">review@(Model.ReviewCount == 1 ? "" : "s")</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="display-6 fw-bold">@Model.CookCount</div>
+            <div class="text-muted">cook@(Model.CookCount == 1 ? "" : "s")</div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <div class="fs-1">📖</div>
+            <h3 class="h5 mt-2">Browse &amp; search</h3>
+            <p class="text-muted mb-0">
+                Explore recipes by cuisine and difficulty, with photos, ingredient lists
+                and step-by-step instructions. No account needed to look around.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <div class="fs-1">✍️</div>
+            <h3 class="h5 mt-2">Add your own</h3>
+            <p class="text-muted mb-0">
+                Registered cooks can publish recipes, edit them any time and keep
+                everything organised in one vault.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <div class="fs-1">⭐</div>
+            <h3 class="h5 mt-2">Rate &amp; review</h3>
+            <p class="text-muted mb-0">
+                Tried something? Leave a star rating and a comment so the next cook
+                knows what to expect.
+            </p>
+        </div>
+    </div>
+</section>

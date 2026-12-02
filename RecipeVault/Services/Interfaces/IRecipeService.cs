@@ -1,9 +1,13 @@
+using RecipeVault.ViewModels.Home;
 using RecipeVault.ViewModels.Recipe;
 
 namespace RecipeVault.Services.Interfaces
 {
     public interface IRecipeService
     {
+        // Counts for the welcome page (recipes, cuisines, reviews, registered cooks).
+        Task<WelcomeViewModel> GetWelcomeStatsAsync();
+
         Task<IEnumerable<RecipeAllViewModel>> GetAllAsync();
 
         Task<IEnumerable<RecipeAllViewModel>> GetLatestAsync(int count);

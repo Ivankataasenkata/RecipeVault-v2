@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RecipeVault.Data;
 using RecipeVault.Models;
 using RecipeVault.Services.Interfaces;
+using RecipeVault.ViewModels.Home;
 using RecipeVault.ViewModels.Recipe;
 
 namespace RecipeVault.Services
@@ -13,6 +14,17 @@ namespace RecipeVault.Services
         public RecipeService(ApplicationDbContext  dbContext)
         {
             this.dbContext = dbContext;
+        }
+
+        public async Task<WelcomeViewModel> GetWelcomeStatsAsync()
+        {
+            return new WelcomeViewModel
+            {
+                RecipeCount = await dbContext.Recipes.CountAsync(),
+                CuisineCount = await dbContext.Cuisines.CountAsync(),
+                ReviewCount = await dbContext.Reviews.CountAsync(),
+                CookCount = await dbContext.Users.CountAsync()
+            };
         }
 
         public async Task<IEnumerable<RecipeAllViewModel>> GetAllAsync()

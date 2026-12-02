@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecipeVault.Models;
 using RecipeVault.Services.Interfaces;
@@ -18,6 +19,15 @@ public class HomeController : Controller
     {
         var latestRecipes = await recipeService.GetLatestAsync(3);
         return View(latestRecipes);
+    }
+
+    // Public landing page: what RecipeVault is, live numbers and Login/Register calls to action.
+    // Users land here after logging out.
+    [AllowAnonymous]
+    public async Task<IActionResult> Welcome()
+    {
+        var model = await recipeService.GetWelcomeStatsAsync();
+        return View(model);
     }
 
     public IActionResult Privacy()

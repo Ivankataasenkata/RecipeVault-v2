@@ -1,0 +1,24 @@
+@*
+    One-shot flash messages set by controllers/pages through TempData:
+    TempData["Success"], TempData["Info"], TempData["Error"].
+    Rendered once by _Layout above the page body.
+*@
+@{
+    var alerts = new (string Key, string Css)[]
+    {
+        ("Success", "alert-success"),
+        ("Info", "alert-info"),
+        ("Error", "alert-danger")
+    };
+}
+
+@foreach (var alert in alerts)
+{
+    if (TempData[alert.Key] is string message && !string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @alert.Css alert-dismissible fade show" role="alert">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+}

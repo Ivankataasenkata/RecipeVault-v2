@@ -23,7 +23,7 @@ namespace RecipeVault.Areas.Identity.Pages.Account
         // A direct GET (e.g. typed URL) just goes home; logging out requires a POST with anti-forgery token.
         public IActionResult OnGet()
         {
-            return RedirectToPage("/Index", new { area = "" });
+            return RedirectToAction("Welcome", "Home", new { area = "" });
         }
 
         public async Task<IActionResult> OnPost()
@@ -31,7 +31,8 @@ namespace RecipeVault.Areas.Identity.Pages.Account
             await signInManager.SignOutAsync();
             logger.LogInformation("User logged out.");
 
-            return Redirect(Url.Content("~/"));
+            TempData["Info"] = "You have been logged out. See you at the next meal!";
+            return RedirectToAction("Welcome", "Home", new { area = "" });
         }
     }
 }

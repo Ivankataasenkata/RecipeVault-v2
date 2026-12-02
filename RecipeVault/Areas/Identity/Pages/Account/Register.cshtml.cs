@@ -96,6 +96,7 @@ namespace RecipeVault.Areas.Identity.Pages.Account
             logger.LogInformation("New user {Email} registered with the {Role} role.", user.Email, UserRoleName);
 
             await signInManager.SignInAsync(user, isPersistent: false);
+            TempData["Success"] = $"Welcome, {user.DisplayName}! Your account is ready.";
             return LocalRedirect(returnUrl);
         }
     }
