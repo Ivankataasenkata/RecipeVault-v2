@@ -17,7 +17,8 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var latestRecipes = await recipeService.GetLatestAsync(3);
+        // Six latest recipes feed the interactive "menu du jour" board.
+        var latestRecipes = await recipeService.GetLatestAsync(6);
         return View(latestRecipes);
     }
 

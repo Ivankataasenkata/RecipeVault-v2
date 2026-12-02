@@ -40,7 +40,8 @@ namespace RecipeVault.Services
                     Difficulty  = r.Difficulty.ToString(),
                     CuisineName  = r.Cuisine.Name,
                     AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
-                    ReviewCount = r.Reviews.Count()
+                    ReviewCount = r.Reviews.Count(),
+                    AuthorId = r.AuthorId
                 })
                 .ToListAsync();
         }
@@ -60,7 +61,8 @@ namespace RecipeVault.Services
                     Difficulty = r.Difficulty.ToString(),
                     CuisineName = r.Cuisine.Name,
                     AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
-                    ReviewCount = r.Reviews.Count()
+                    ReviewCount = r.Reviews.Count(),
+                    AuthorId = r.AuthorId
                 })
                 .ToListAsync();
         }

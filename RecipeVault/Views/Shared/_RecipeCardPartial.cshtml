@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @model RecipeVault.ViewModels.Recipe.RecipeAllViewModel
 @{
     var difficultyClass = Model.Difficulty switch
@@ -7,6 +8,10 @@
         "Hard" => "text-bg-danger",
         _ => "text-bg-secondary"
     };
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool canModify = User.Identity?.IsAuthenticated == true
+        && (Model.AuthorId == currentUserId || User.IsInRole(AdministratorRoleName));
 }
 
 <div class="card h-100 recipe-card">
@@ -19,6 +24,7 @@
         {
             <div class="recipe-img-placeholder">🍽️</div>
         }
+        <span class="badge chef-pick-badge">👨‍🍳 Chef's pick</span>
         <span class="badge @difficultyClass recipe-difficulty">@Model.Difficulty</span>
     </div>
     <div class="card-body d-flex flex-column">
@@ -42,8 +48,11 @@
         </p>
         <div class="mt-auto d-flex gap-2">
             <a asp-controller="Recipe" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary btn-sm flex-grow-1">View recipe</a>
-            <a asp-controller="Recipe" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm" title="Edit">✏️</a>
-            <a asp-controller="Recipe" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm" title="Delete">🗑</a>
+            @if (canModify)
+            {
+                <a asp-controller="Recipe" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm" title="Edit">✏️</a>
+                <a asp-controller="Recipe" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm" title="Delete">🗑</a>
+            }
         </div>
     </div>
 </div>

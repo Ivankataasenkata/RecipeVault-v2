@@ -17,5 +17,8 @@ namespace RecipeVault.ViewModels.Recipe
         public double AverageRating { get; set; }   // 0 when there are no reviews
 
         public int ReviewCount { get; set; }
+
+        // Owner id so the card can show Edit/Delete only to the author or an administrator.
+        public string? AuthorId { get; set; }
     }
 }

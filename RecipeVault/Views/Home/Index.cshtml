@@ -1,41 +1,88 @@
 ﻿@model IEnumerable<RecipeVault.ViewModels.Recipe.RecipeAllViewModel>
 @{
     ViewData["Title"] = "Home";
+    bool isSignedIn = User.Identity?.IsAuthenticated == true;
+    var cuisines = Model.Select(r => r.CuisineName).Distinct().OrderBy(c => c).ToList();
+    var difficulties = new[] { "Easy", "Medium", "Hard" };
 }
 
-<section class="hero text-center">
-    <h1 class="display-4 fw-bold">Your recipes, in one vault 🍲</h1>
-    <p class="lead text-muted mx-auto" style="max-width: 560px;">
-        Collect, organize and share the dishes you love — from quick weeknight
-        dinners to weekend experiments.
-    </p>
-    <div class="d-flex gap-2 justify-content-center mt-4">
-        <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary btn-lg">Browse recipes</a>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-controller="Recipe" asp-action="Create" class="btn btn-outline-success btn-lg">+ Add your own</a>
-        }
-        else
-        {
-            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-success btn-lg">Join to add your own</a>
-        }
+<section class="hero-cafe mb-5">
+    <div class="hero-cafe__img" role="img" aria-label="Terrace of a Parisian café with green awnings"></div>
+    <div class="hero-cafe__content">
+        <div class="hero-cafe__eyebrow">Café · Bistro · Home kitchen</div>
+        <h1 class="hero-cafe__title mt-2">Your recipes,<br />served <em>à la carte</em></h1>
+        <p class="hero-cafe__lead mt-3">
+            Collect, organize and share the dishes you love, from quick weeknight
+            dinners to weekend experiments worthy of a Paris terrace.
+        </p>
+        <div class="d-flex gap-2 flex-wrap mt-4">
+            <a asp-controller="Recipe" asp-action="Index" class="btn btn-gold btn-lg">Browse the menu</a>
+            @if (isSignedIn)
+            {
+                <a asp-controller="Recipe" asp-action="Create" class="btn btn-outline-cream btn-lg">+ Add your own</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-cream btn-lg">Join to add your own</a>
+            }
+        </div>
     </div>
+    <div class="hero-cafe__sign">Les Recettes du Vault</div>
 </section>
 
 @if (Model.Any())
 {
-    <section class="mt-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h3 mb-0">Latest recipes</h2>
-            <a asp-controller="Recipe" asp-action="Index" class="text-decoration-none">See all →</a>
+    <section id="menuBoard" class="menu-board mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="menu-board__title h3">Le menu du jour</h2>
+                <span class="text-muted small">Latest recipes · <span id="menuCount">@Model.Count() dishes</span></span>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="surpriseMe" class="btn btn-gold btn-sm">🎲 Surprise me</button>
+                <button type="button" id="menuReset" class="btn btn-outline-secondary btn-sm">Reset</button>
+            </div>
         </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+            <span class="menu-group-label">Difficulty</span>
+            <button type="button" class="menu-chip active" data-group="difficulty" data-value="all">All</button>
+            @foreach (var difficulty in difficulties)
+            {
+                <button type="button" class="menu-chip" data-group="difficulty" data-value="@difficulty">@difficulty</button>
+            }
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="menu-group-label">Cuisine</span>
+            <button type="button" class="menu-chip active" data-group="cuisine" data-value="all">All</button>
+            @foreach (var cuisine in cuisines)
+            {
+                <button type="button" class="menu-chip" data-group="cuisine" data-value="@cuisine">@cuisine</button>
+            }
+        </div>
+    </section>
+
+    <section class="mb-4">
         <div class="row g-4">
             @foreach (var recipe in Model)
             {
-                <div class="col-sm-6 col-lg-4">
+                <div class="col-sm-6 col-lg-4 menu-item" data-difficulty="@recipe.Difficulty" data-cuisine="@recipe.CuisineName">
                     <partial name="_RecipeCardPartial" model="recipe" />
                 </div>
             }
         </div>
+        <div id="menuEmpty" class="menu-empty text-center p-5 d-none">
+            <div style="font-size: 3rem;">🥖</div>
+            <h4 class="mt-2">Nothing on the menu for that combination</h4>
+            <p class="text-muted mb-3">Try another difficulty or cuisine, or browse everything in the vault.</p>
+            <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary">See all recipes</a>
+        </div>
+        <div class="text-end mt-3">
+            <a asp-controller="Recipe" asp-action="Index" class="text-decoration-none">See the full menu →</a>
+        </div>
     </section>
+}
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
 }
