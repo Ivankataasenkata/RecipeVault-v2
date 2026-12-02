@@ -11,7 +11,14 @@
     </p>
     <div class="d-flex gap-2 justify-content-center mt-4">
         <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary btn-lg">Browse recipes</a>
-        <a asp-controller="Recipe" asp-action="Create" class="btn btn-outline-success btn-lg">+ Add your own</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Recipe" asp-action="Create" class="btn btn-outline-success btn-lg">+ Add your own</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-success btn-lg">Join to add your own</a>
+        }
     </div>
 </section>
 

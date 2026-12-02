@@ -41,6 +41,14 @@ namespace RecipeVault.Common
         public const int ReviewCommentMaxLength = 1000;
         public const int ReviewRatingMin = 1;
         public const int ReviewRatingMax = 5;
-   
+
+        // User
+        public const int UserDisplayNameMinLength = 2;
+        public const int UserDisplayNameMaxLength = 50;
+        public const int UserPasswordMinLength = 6;
+
+        // Roles
+        public const string AdministratorRoleName = "Administrator";
+        public const string UserRoleName = "User";
     }
 }

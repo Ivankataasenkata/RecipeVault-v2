@@ -37,6 +37,13 @@ namespace RecipeVault.Models
         [ForeignKey(nameof(CuisineId))]
         public virtual Cuisine Cuisine { get; set; } = null!;
 
+        // The user who created the recipe. Nullable so that seeded recipes can be
+        // inserted before any user exists; DbSeeder assigns them to the administrator.
+        public string? AuthorId { get; set; }
+
+        [ForeignKey(nameof(AuthorId))]
+        public virtual ApplicationUser? Author { get; set; }
+
         public virtual ICollection<RecipeIngredient> RecipeIngredients { get; set; } = new HashSet<RecipeIngredient>();
 
         public virtual ICollection<Review> Reviews { get; set; } = new HashSet<Review>();

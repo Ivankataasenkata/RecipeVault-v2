@@ -1,21 +1,48 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Data;
+using RecipeVault.Data.Seed;
+using RecipeVault.Models;
 using RecipeVault.Services;
 using RecipeVault.Services.Interfaces;
 
+using static RecipeVault.Common.ValidationConstants;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+// Identity: users + roles stored through EF Core, default Razor Pages UI (Login/Register/Manage)
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = false;
+        options.Password.RequiredLength = UserPasswordMinLength;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequireUppercase = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// MVC + Razor Pages (the Identity UI is built on Razor Pages)
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
+
+// Application services
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 
 var app = builder.Build();
+
+// Seed roles, default accounts and recipe ownership on start-up.
+using (var scope = app.Services.CreateScope())
+{
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -28,6 +55,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -37,5 +65,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapRazorPages();
 
 app.Run();

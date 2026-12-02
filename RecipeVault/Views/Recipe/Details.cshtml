@@ -1,6 +1,10 @@
+@using System.Security.Claims
 @model RecipeVault.ViewModels.Recipe.RecipeDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool canModify = User.Identity?.IsAuthenticated == true
+        && (Model.AuthorId == currentUserId || User.IsInRole(AdministratorRoleName));
 }
 
 <div class="row">
@@ -19,7 +23,7 @@
             <span class="badge bg-light text-dark">@Model.Servings servings</span>
         </p>
         <p class="lead">@Model.Description</p>
-        <p class="text-muted">Added on @Model.CreatedOn.ToString("d MMM yyyy")</p>
+        <p class="text-muted">Added on @Model.CreatedOn.ToString("d MMM yyyy") by <strong>@Model.AuthorName</strong></p>
 
         <h4>Ingredients</h4>
         @if (Model.Ingredients.Any())
@@ -39,8 +43,11 @@
         <h4>Instructions</h4>
         <p style="white-space: pre-line;">@Model.Instructions</p>
 
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary">Edit</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+        @if (canModify)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary">Edit</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+        }
         <a asp-action="Index" class="btn btn-outline-secondary">Back to all</a>
     </div>
 </div>
@@ -82,16 +89,21 @@
     <div class="col-lg-5">
         <div class="card p-3">
             <h5>Leave a review</h5>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <p class="text-muted mb-0">
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Details", "Recipe", new { id = Model.Id })">Log in</a>
+                    or <a asp-area="Identity" asp-page="/Account/Register">register</a> to rate this recipe.
+                </p>
+            }
+            else
+            {
             @if (TempData["ReviewError"] != null)
             {
                 <div class="alert alert-danger py-2">@TempData["ReviewError"]</div>
             }
             <form asp-action="AddReview" method="post">
                 <input type="hidden" name="RecipeId" value="@Model.Id" />
-                <div class="mb-2">
-                    <label class="form-label" for="AuthorName">Your name</label>
-                    <input class="form-control" id="AuthorName" name="AuthorName" required minlength="2" maxlength="50" />
-                </div>
                 <div class="mb-2">
                     <label class="form-label" for="Rating">Rating</label>
                     <select class="form-select" id="Rating" name="Rating">
@@ -108,6 +120,7 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Post review</button>
             </form>
+            }
         </div>
     </div>
 </section>

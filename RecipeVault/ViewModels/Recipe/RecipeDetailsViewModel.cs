@@ -22,6 +22,11 @@ namespace RecipeVault.ViewModels.Recipe
 
         public string CuisineName  { get; set; } = null!;
 
+        // Owner of the recipe; the view uses AuthorId to decide whether to show Edit/Delete.
+        public string? AuthorId { get; set; }
+
+        public string AuthorName { get; set; } = null!;
+
         public ICollection<string> Ingredients  { get; set; } = new List<string>();
 
         public double AverageRating { get; set; }

@@ -26,5 +26,11 @@ namespace RecipeVault.Models
 
         [ForeignKey(nameof(RecipeId))]
         public virtual Recipe Recipe { get; set; } = null!;
+
+        // The registered user who wrote the review (null for seeded reviews).
+        public string? UserId { get; set; }
+
+        [ForeignKey(nameof(UserId))]
+        public virtual ApplicationUser? User { get; set; }
     }
 }

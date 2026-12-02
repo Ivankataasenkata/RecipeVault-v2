@@ -4,15 +4,11 @@ using static RecipeVault.Common.ValidationConstants;
 
 namespace RecipeVault.ViewModels.Recipe
 {
-    // What a visitor posts when leaving a review.
+    // What a signed-in user posts when leaving a review.
+    // The author's name and id come from the logged-in user, not from the form.
     public class ReviewFormViewModel
     {
         public int RecipeId { get; set; }
-
-        [Required]
-        [StringLength(ReviewAuthorNameMaxLength, MinimumLength = ReviewAuthorNameMinLength)]
-        [Display(Name = "Your name")]
-        public string AuthorName { get; set; } = null!;
 
         [Range(ReviewRatingMin, ReviewRatingMax)]
         public int Rating { get; set; } = 5;

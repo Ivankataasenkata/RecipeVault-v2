@@ -1,10 +1,11 @@
-﻿using System.ComponentModel;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Models;
 
 namespace RecipeVault.Data
 {
-    public class ApplicationDbContext : DbContext
+    // IdentityDbContext adds the AspNetUsers / AspNetRoles / ... tables next to our own entities.
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -21,9 +22,23 @@ namespace RecipeVault.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<RecipeIngredient>()
-                .HasKey(ri => new {ri.RecipeId, ri.IngredientId}); 
+                .HasKey(ri => new {ri.RecipeId, ri.IngredientId});
 
-                SeedData(modelBuilder);
+            // Deleting a user must not cascade into recipes (SQL Server forbids
+            // multiple cascade paths: User -> Recipe -> Review and User -> Review).
+            modelBuilder.Entity<Recipe>()
+                .HasOne(r => r.Author)
+                .WithMany(u => u.Recipes)
+                .HasForeignKey(r => r.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(rv => rv.User)
+                .WithMany(u => u.Reviews)
+                .HasForeignKey(rv => rv.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            SeedData(modelBuilder);
         }
 
         private static void SeedData(ModelBuilder  modelBuilder)

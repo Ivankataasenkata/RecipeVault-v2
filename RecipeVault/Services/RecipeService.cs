@@ -70,6 +70,8 @@ namespace RecipeVault.Services
                     ImageUrl = r.ImageUrl,
                     CreatedOn = r.CreatedOn,
                     CuisineName = r.Cuisine.Name,
+                    AuthorId = r.AuthorId,
+                    AuthorName = r.Author != null ? r.Author.DisplayName : "RecipeVault",
                     Ingredients = r.RecipeIngredients
                         .Select(ri => ri.Quantity + " " + ri.Ingredient.Name)
                         .ToList(),
@@ -122,7 +124,16 @@ namespace RecipeVault.Services
             return model;
         }
 
-        public async Task<int> CreateAsync(RecipeFormViewModel  model)
+        public async Task<string?> GetAuthorIdAsync(int id)
+        {
+            return await dbContext.Recipes
+                .AsNoTracking()
+                .Where(r => r.Id == id)
+                .Select(r => r.AuthorId)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<int> CreateAsync(RecipeFormViewModel model, string authorId)
         {
             var recipe = new Recipe
             {
@@ -134,6 +145,7 @@ namespace RecipeVault.Services
                 Difficulty = model.Difficulty,
                 ImageUrl = model.ImageUrl,
                 CuisineId = model.CuisineId,
+                AuthorId = authorId,
                 CreatedOn = DateTime.UtcNow
             };
 
@@ -177,7 +189,7 @@ namespace RecipeVault.Services
             return true;
         }
 
-        public async Task<bool> AddReviewAsync(ReviewFormViewModel model)
+        public async Task<bool> AddReviewAsync(ReviewFormViewModel model, string userId, string authorName)
         {
             bool recipeExists = await dbContext.Recipes.AnyAsync(r => r.Id == model.RecipeId);
             if (!recipeExists)
@@ -188,7 +200,8 @@ namespace RecipeVault.Services
             dbContext.Reviews.Add(new Review
             {
                 RecipeId = model.RecipeId,
-                AuthorName = model.AuthorName,
+                UserId = userId,
+                AuthorName = authorName,
                 Rating = model.Rating,
                 Comment = model.Comment,
                 CreatedOn = DateTime.UtcNow
