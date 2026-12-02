@@ -27,7 +27,7 @@ public class HomeController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> Welcome()
     {
-        var model = await recipeService.GetWelcomeStatsAsync();
+        var model = await recipeService.GetWelcomeAsync(topRatedCount: 3, reviewCount: 3);
         return View(model);
     }
 

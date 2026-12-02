@@ -1,6 +1,9 @@
+using RecipeVault.ViewModels.Recipe;
+
 namespace RecipeVault.ViewModels.Home
 {
-    // Live numbers shown on the public welcome / landing page.
+    // Everything the public welcome / landing page needs in one round trip:
+    // live numbers, the house favourites, the latest reviews and the cuisines to browse.
     public class WelcomeViewModel
     {
         public int RecipeCount { get; set; }
@@ -10,5 +13,11 @@ namespace RecipeVault.ViewModels.Home
         public int ReviewCount { get; set; }
 
         public int CookCount { get; set; }
+
+        public IEnumerable<string> Cuisines { get; set; } = new List<string>();
+
+        public IEnumerable<RecipeAllViewModel> TopRatedRecipes { get; set; } = new List<RecipeAllViewModel>();
+
+        public IEnumerable<ReviewTeaserViewModel> LatestReviews { get; set; } = new List<ReviewTeaserViewModel>();
     }
 }

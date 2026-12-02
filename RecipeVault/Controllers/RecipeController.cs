@@ -23,11 +23,12 @@ namespace RecipeVault.Controllers
             this.userManager = userManager;
         }
 
+        // GET: /Recipe?searchTerm=pasta
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm)
         {
-            var recipes = await recipeService.GetAllAsync();
-            return View(recipes);
+            var model = await recipeService.GetAllAsync(searchTerm);
+            return View(model);
         }
 
         [AllowAnonymous]

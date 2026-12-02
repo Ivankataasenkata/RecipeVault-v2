@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Data;
 using RecipeVault.Models;
@@ -9,61 +10,107 @@ namespace RecipeVault.Services
 {
     public class RecipeService : IRecipeService
     {
-        private readonly ApplicationDbContext  dbContext;
+        private readonly ApplicationDbContext dbContext;
 
-        public RecipeService(ApplicationDbContext  dbContext)
+        public RecipeService(ApplicationDbContext dbContext)
         {
             this.dbContext = dbContext;
         }
 
-        public async Task<WelcomeViewModel> GetWelcomeStatsAsync()
+        // Single projection used by every list-style query so the card data is always shaped the same way.
+        private static readonly Expression<Func<Recipe, RecipeAllViewModel>> ToCard = r => new RecipeAllViewModel
+        {
+            Id = r.Id,
+            Title = r.Title,
+            ImageUrl = r.ImageUrl,
+            PrepTimeMinutes = r.PrepTimeMinutes,
+            Difficulty = r.Difficulty.ToString(),
+            CuisineName = r.Cuisine.Name,
+            AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
+            ReviewCount = r.Reviews.Count(),
+            AuthorId = r.AuthorId
+        };
+
+        public async Task<WelcomeViewModel> GetWelcomeAsync(int topRatedCount, int reviewCount)
         {
             return new WelcomeViewModel
             {
                 RecipeCount = await dbContext.Recipes.CountAsync(),
                 CuisineCount = await dbContext.Cuisines.CountAsync(),
                 ReviewCount = await dbContext.Reviews.CountAsync(),
-                CookCount = await dbContext.Users.CountAsync()
+                CookCount = await dbContext.Users.CountAsync(),
+                Cuisines = await dbContext.Cuisines
+                    .AsNoTracking()
+                    .OrderBy(c => c.Name)
+                    .Select(c => c.Name)
+                    .ToListAsync(),
+                TopRatedRecipes = await GetTopRatedAsync(topRatedCount),
+                LatestReviews = await dbContext.Reviews
+                    .AsNoTracking()
+                    .Where(rv => rv.Comment != null && rv.Comment != "")
+                    .OrderByDescending(rv => rv.CreatedOn)
+                    .Take(reviewCount)
+                    .Select(rv => new ReviewTeaserViewModel
+                    {
+                        RecipeId = rv.RecipeId,
+                        RecipeTitle = rv.Recipe.Title,
+                        AuthorName = rv.AuthorName,
+                        Rating = rv.Rating,
+                        Comment = rv.Comment,
+                        CreatedOn = rv.CreatedOn
+                    })
+                    .ToListAsync()
             };
         }
 
-        public async Task<IEnumerable<RecipeAllViewModel>> GetAllAsync()
+        public async Task<RecipeAllQueryModel> GetAllAsync(string? searchTerm)
         {
-            return await dbContext.Recipes
-                .AsNoTracking()
-                .Select(r => new RecipeAllViewModel
-                {
-                    Id = r.Id,
-                    Title = r.Title,
-                    ImageUrl = r.ImageUrl,
-                    PrepTimeMinutes = r.PrepTimeMinutes,
-                    Difficulty  = r.Difficulty.ToString(),
-                    CuisineName  = r.Cuisine.Name,
-                    AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
-                    ReviewCount = r.Reviews.Count(),
-                    AuthorId = r.AuthorId
-                })
+            IQueryable<Recipe> query = dbContext.Recipes.AsNoTracking();
+
+            string? term = searchTerm?.Trim();
+            if (!string.IsNullOrEmpty(term))
+            {
+                // EF turns this into a parameterised LIKE, so user input never reaches SQL as text.
+                string pattern = $"%{term}%";
+                query = query.Where(r =>
+                    EF.Functions.Like(r.Title, pattern) ||
+                    EF.Functions.Like(r.Description, pattern) ||
+                    EF.Functions.Like(r.Cuisine.Name, pattern));
+            }
+
+            var recipes = await query
+                .OrderByDescending(r => r.CreatedOn)
+                .Select(ToCard)
                 .ToListAsync();
+
+            return new RecipeAllQueryModel
+            {
+                SearchTerm = term,
+                TotalRecipes = recipes.Count,
+                Recipes = recipes
+            };
         }
 
         public async Task<IEnumerable<RecipeAllViewModel>> GetLatestAsync(int count)
         {
             return await dbContext.Recipes
                 .AsNoTracking()
-                .OrderByDescending(r => r.CreatedOn)   // newest first
-                .Take(count)                           // only the few the home page shows
-                .Select(r => new RecipeAllViewModel
-                {
-                    Id = r.Id,
-                    Title = r.Title,
-                    ImageUrl = r.ImageUrl,
-                    PrepTimeMinutes = r.PrepTimeMinutes,
-                    Difficulty = r.Difficulty.ToString(),
-                    CuisineName = r.Cuisine.Name,
-                    AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
-                    ReviewCount = r.Reviews.Count(),
-                    AuthorId = r.AuthorId
-                })
+                .OrderByDescending(r => r.CreatedOn)
+                .Take(count)
+                .Select(ToCard)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<RecipeAllViewModel>> GetTopRatedAsync(int count)
+        {
+            // Reviewed recipes first (by average, then by number of reviews), newest as a tiebreaker.
+            return await dbContext.Recipes
+                .AsNoTracking()
+                .OrderByDescending(r => r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0)
+                .ThenByDescending(r => r.Reviews.Count())
+                .ThenByDescending(r => r.CreatedOn)
+                .Take(count)
+                .Select(ToCard)
                 .ToListAsync();
         }
 
@@ -74,7 +121,7 @@ namespace RecipeVault.Services
                 .Where(r => r.Id == id)
                 .Select(r => new RecipeDetailsViewModel
                 {
-                     Id = r.Id,
+                    Id = r.Id,
                     Title = r.Title,
                     Description = r.Description,
                     Instructions = r.Instructions,
@@ -119,20 +166,20 @@ namespace RecipeVault.Services
                 .Where(r => r.Id == id)
                 .Select(r => new RecipeFormViewModel
                 {
-                   Title = r.Title,
+                    Title = r.Title,
                     Description = r.Description,
                     Instructions = r.Instructions,
                     PrepTimeMinutes = r.PrepTimeMinutes,
                     Servings = r.Servings,
                     Difficulty = r.Difficulty,
                     ImageUrl = r.ImageUrl,
-                    CuisineId = r.CuisineId 
+                    CuisineId = r.CuisineId
                 })
                 .FirstOrDefaultAsync();
 
             if (model != null)
             {
-                model.Cuisines  = await GetCuisinesAsync();
+                model.Cuisines = await GetCuisinesAsync();
             }
 
             return model;
@@ -168,11 +215,10 @@ namespace RecipeVault.Services
             return recipe.Id;
         }
 
-        public async Task<bool> EditAsync(int id,RecipeFormViewModel  model)
+        public async Task<bool> EditAsync(int id, RecipeFormViewModel model)
         {
             var recipe = await dbContext.Recipes.FindAsync(id);
-
-            if(recipe == null)
+            if (recipe == null)
             {
                 return false;
             }
@@ -193,7 +239,7 @@ namespace RecipeVault.Services
         public async Task<bool> DeleteAsync(int id)
         {
             var recipe = await dbContext.Recipes.FindAsync(id);
-            if(recipe == null)
+            if (recipe == null)
             {
                 return false;
             }

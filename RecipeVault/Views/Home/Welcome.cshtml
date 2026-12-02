@@ -2,86 +2,152 @@
 @{
     ViewData["Title"] = "Welcome";
     bool isSignedIn = User.Identity?.IsAuthenticated == true;
+    var numerals = new[] { "I", "II", "III" };
 }
 
-<section class="hero text-center">
-    <div style="font-size: 4rem;">🍲</div>
-    <h1 class="display-4 fw-bold">Welcome to RecipeVault</h1>
-    <p class="lead text-muted mx-auto" style="max-width: 600px;">
-        A place to keep the dishes you love, discover what other cooks are making
-        and rate the recipes you have tried.
-    </p>
-    <div class="d-flex gap-2 justify-content-center mt-4 flex-wrap">
+@* ---------- Hero: photo, one message, one action (search) ---------- *@
+<section class="hero-cafe hero-cafe--welcome mb-5">
+    <div class="hero-cafe__img" role="img" aria-label="Terrace of a Parisian café with green awnings"></div>
+    <div class="hero-cafe__content hero-cafe__content--center">
+        <div class="hero-cafe__eyebrow">Saint-Germain-des-Prés · Est. 2026</div>
+        <h1 class="hero-cafe__title mt-2">Bon appétit, <em>chef.</em></h1>
+        <p class="hero-cafe__lead mx-auto mt-3">
+            RecipeVault keeps the dishes you love in one place: browse, cook, rate and share.
+        </p>
+
+        <form method="get" asp-controller="Recipe" asp-action="Index" class="search-bar search-bar--hero mx-auto mt-4" role="search">
+            <input type="search" name="searchTerm" class="form-control form-control-lg"
+                   placeholder="What's cooking tonight?" aria-label="Search recipes" maxlength="100" />
+            <button type="submit" class="btn btn-gold btn-lg">Find a recipe</button>
+        </form>
+
+        @if (Model.Cuisines.Any())
+        {
+            <p class="hero-cafe__cuisines mt-3 mb-0">
+                <span class="text-uppercase small me-2">Or browse</span>
+                @foreach (var cuisine in Model.Cuisines)
+                {
+                    <a asp-controller="Recipe" asp-action="Index" asp-route-searchTerm="@cuisine" class="hero-chip">@cuisine</a>
+                }
+            </p>
+        }
+    </div>
+</section>
+
+@* ---------- Brass plaque with live numbers ---------- *@
+<section class="plaque mb-5" aria-label="RecipeVault in numbers">
+    <div class="plaque__item">
+        <div class="plaque__number">@Model.RecipeCount</div>
+        <div class="plaque__label">recipe@(Model.RecipeCount == 1 ? "" : "s")</div>
+    </div>
+    <div class="plaque__item">
+        <div class="plaque__number">@Model.CuisineCount</div>
+        <div class="plaque__label">cuisine@(Model.CuisineCount == 1 ? "" : "s")</div>
+    </div>
+    <div class="plaque__item">
+        <div class="plaque__number">@Model.ReviewCount</div>
+        <div class="plaque__label">review@(Model.ReviewCount == 1 ? "" : "s")</div>
+    </div>
+    <div class="plaque__item">
+        <div class="plaque__number">@Model.CookCount</div>
+        <div class="plaque__label">cook@(Model.CookCount == 1 ? "" : "s")</div>
+    </div>
+</section>
+
+@* ---------- House favourites: top rated recipes ---------- *@
+@if (Model.TopRatedRecipes.Any())
+{
+    <section class="mb-5">
+        <div class="section-heading">
+            <span class="section-heading__eyebrow">Les favoris de la maison</span>
+            <h2 class="section-heading__title">Highest rated by our cooks</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var recipe in Model.TopRatedRecipes)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <partial name="_RecipeCardPartial" model="recipe" />
+                </div>
+            }
+        </div>
+        <div class="text-end mt-3">
+            <a asp-controller="Recipe" asp-action="Index" class="text-decoration-none">See the full menu →</a>
+        </div>
+    </section>
+}
+
+@* ---------- La carte: what you can do here ---------- *@
+<section class="mb-5">
+    <div class="section-heading">
+        <span class="section-heading__eyebrow">La carte</span>
+        <h2 class="section-heading__title">Simple, like a good bistro</h2>
+    </div>
+    <div class="row g-4">
+        @{
+            var features = new[]
+            {
+                ("Browse & search", "Find recipes by name, cuisine or mood, with photos, ingredient lists and clear step-by-step instructions. No account needed."),
+                ("Cook & publish", "Registered cooks add their own recipes, edit them any time and keep everything organised in one vault."),
+                ("Rate & review", "Tried something? Leave a star rating and a short note so the next cook knows what to expect.")
+            };
+        }
+        @for (int i = 0; i < features.Length; i++)
+        {
+            <div class="col-md-4">
+                <div class="carte-card h-100">
+                    <div class="carte-card__numeral">@numerals[i]</div>
+                    <h3 class="carte-card__title">@features[i].Item1</h3>
+                    <p class="text-muted mb-0">@features[i].Item2</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* ---------- Social proof: latest reviews ---------- *@
+@if (Model.LatestReviews.Any())
+{
+    <section class="mb-5">
+        <div class="section-heading">
+            <span class="section-heading__eyebrow">On en parle</span>
+            <h2 class="section-heading__title">What cooks are saying</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var review in Model.LatestReviews)
+            {
+                <div class="col-md-4">
+                    <blockquote class="quote-card h-100">
+                        <span class="stars">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                        <p class="quote-card__text">“@review.Comment”</p>
+                        <footer class="quote-card__footer">
+                            <strong>@review.AuthorName</strong> on
+                            <a asp-controller="Recipe" asp-action="Details" asp-route-id="@review.RecipeId">@review.RecipeTitle</a>
+                        </footer>
+                    </blockquote>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ---------- Closing call to action ---------- *@
+<section class="cta-band mb-4">
+    <div>
+        <h2 class="cta-band__title">Ready to cook?</h2>
+        <p class="mb-0">
+            @(isSignedIn ? "Your vault is waiting. Add tonight's dish or rate the last one you made." : "Create a free account to add recipes, keep favourites and rate what you cook.")
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
         @if (isSignedIn)
         {
-            <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">Go to my vault</a>
-            <a asp-controller="Recipe" asp-action="Index" class="btn btn-outline-secondary btn-lg">Browse recipes</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-gold btn-lg">Go to my vault</a>
+            <a asp-controller="Recipe" asp-action="Create" class="btn btn-outline-cream btn-lg">+ Add a recipe</a>
         }
         else
         {
-            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Create a free account</a>
-            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Log in</a>
-            <a asp-controller="Recipe" asp-action="Index" class="btn btn-link btn-lg">Just browse →</a>
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-gold btn-lg">Create a free account</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-cream btn-lg">Log in</a>
         }
-    </div>
-</section>
-
-<section class="row text-center g-3 mt-4">
-    <div class="col-6 col-md-3">
-        <div class="card p-3 h-100">
-            <div class="display-6 fw-bold">@Model.RecipeCount</div>
-            <div class="text-muted">recipe@(Model.RecipeCount == 1 ? "" : "s")</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card p-3 h-100">
-            <div class="display-6 fw-bold">@Model.CuisineCount</div>
-            <div class="text-muted">cuisine@(Model.CuisineCount == 1 ? "" : "s")</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card p-3 h-100">
-            <div class="display-6 fw-bold">@Model.ReviewCount</div>
-            <div class="text-muted">review@(Model.ReviewCount == 1 ? "" : "s")</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card p-3 h-100">
-            <div class="display-6 fw-bold">@Model.CookCount</div>
-            <div class="text-muted">cook@(Model.CookCount == 1 ? "" : "s")</div>
-        </div>
-    </div>
-</section>
-
-<section class="row g-4 mt-4">
-    <div class="col-md-4">
-        <div class="card h-100 p-4">
-            <div class="fs-1">📖</div>
-            <h3 class="h5 mt-2">Browse &amp; search</h3>
-            <p class="text-muted mb-0">
-                Explore recipes by cuisine and difficulty, with photos, ingredient lists
-                and step-by-step instructions. No account needed to look around.
-            </p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 p-4">
-            <div class="fs-1">✍️</div>
-            <h3 class="h5 mt-2">Add your own</h3>
-            <p class="text-muted mb-0">
-                Registered cooks can publish recipes, edit them any time and keep
-                everything organised in one vault.
-            </p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 p-4">
-            <div class="fs-1">⭐</div>
-            <h3 class="h5 mt-2">Rate &amp; review</h3>
-            <p class="text-muted mb-0">
-                Tried something? Leave a star rating and a comment so the next cook
-                knows what to expect.
-            </p>
-        </div>
     </div>
 </section>

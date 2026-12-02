@@ -5,12 +5,15 @@ namespace RecipeVault.Services.Interfaces
 {
     public interface IRecipeService
     {
-        // Counts for the welcome page (recipes, cuisines, reviews, registered cooks).
-        Task<WelcomeViewModel> GetWelcomeStatsAsync();
+        // Data for the public welcome page: counts, cuisines, top-rated recipes, latest reviews.
+        Task<WelcomeViewModel> GetWelcomeAsync(int topRatedCount, int reviewCount);
 
-        Task<IEnumerable<RecipeAllViewModel>> GetAllAsync();
+        // Recipe list, optionally narrowed by a free-text search over title, description and cuisine.
+        Task<RecipeAllQueryModel> GetAllAsync(string? searchTerm);
 
         Task<IEnumerable<RecipeAllViewModel>> GetLatestAsync(int count);
+
+        Task<IEnumerable<RecipeAllViewModel>> GetTopRatedAsync(int count);
 
         Task<RecipeDetailsViewModel?> GetDetailsAsync(int id);
 
