@@ -616,3 +616,102 @@ a:hover {
 .recipe-card.is-pick .chef-pick-badge {
   display: inline-block;
 }
+
+/* ---------- Cuisine cards (Cuisine/Index) ---------- */
+.cuisine-card {
+    border: 1px solid var(--rv-stone);
+    border-radius: 14px;
+    overflow: hidden;
+    color: var(--rv-ink);
+    background: #fffdf8;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.cuisine-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(47, 42, 37, .14);
+    color: var(--rv-ink);
+}
+.cuisine-card__cover {
+    position: relative;
+    height: 170px;
+    background: linear-gradient(135deg, var(--rv-teal-dark), var(--rv-teal));
+}
+.cuisine-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.cuisine-card__placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+}
+.cuisine-card__count {
+    position: absolute;
+    left: .75rem;
+    bottom: .75rem;
+    background: var(--rv-gold);
+    color: var(--rv-ink);
+    font-weight: 600;
+}
+
+/* ---------- Ingredient table ---------- */
+.ingredient-table {
+    background: #fffdf8;
+    border: 1px solid var(--rv-stone);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.ingredient-table thead th {
+    background: var(--rv-teal-dark);
+    color: var(--rv-cream);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: .02em;
+    border-bottom: 2px solid var(--rv-gold);
+}
+
+/* ---------- Favourite heart button (Recipe/Details) ---------- */
+.heart-btn {
+    border: 1.5px solid var(--rv-teal);
+    color: var(--rv-teal);
+    background: transparent;
+    border-radius: 999px;
+    padding: .4rem 1rem .4rem .8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+.heart-btn:hover {
+    background: rgba(15, 110, 99, .08);
+    color: var(--rv-teal-dark);
+    transform: translateY(-1px);
+}
+.heart-btn.is-active {
+    background: var(--rv-teal);
+    color: var(--rv-cream);
+}
+.heart-btn.is-active:hover {
+    background: var(--rv-teal-dark);
+    color: var(--rv-cream);
+}
+.heart-btn__icon {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+.heart-btn.is-active .heart-btn__icon {
+    color: #e8647c;
+}
+.heart-btn__count {
+    font-size: .8rem;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .08);
+}
+.heart-btn.is-active .heart-btn__count {
+    background: rgba(255, 255, 255, .2);
+}

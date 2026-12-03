@@ -1,8 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using RecipeVault.Models;
 using RecipeVault.Services.Interfaces;
 using RecipeVault.ViewModels.Recipe;
 
@@ -10,17 +8,17 @@ using static RecipeVault.Common.ValidationConstants;
 
 namespace RecipeVault.Controllers
 {
-    // Browsing is public; creating, editing, deleting and reviewing require a signed-in user.
+    // Browsing is public; creating, editing and deleting require a signed-in user.
     // Only the recipe's author or an administrator may edit or delete it.
     public class RecipeController : Controller
     {
         private readonly IRecipeService recipeService;
-        private readonly UserManager<ApplicationUser> userManager;
+        private readonly IFavoriteService favoriteService;
 
-        public RecipeController(IRecipeService recipeService, UserManager<ApplicationUser> userManager)
+        public RecipeController(IRecipeService recipeService, IFavoriteService favoriteService)
         {
             this.recipeService = recipeService;
-            this.userManager = userManager;
+            this.favoriteService = favoriteService;
         }
 
         // GET: /Recipe?searchTerm=pasta
@@ -38,6 +36,11 @@ namespace RecipeVault.Controllers
             if (model == null)
             {
                 return NotFound();
+            }
+
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                model.IsFavorite = await favoriteService.IsFavoriteAsync(GetUserId(), id);
             }
 
             return View(model);
@@ -143,34 +146,6 @@ namespace RecipeVault.Controllers
 
             await recipeService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        // POST: /Recipe/AddReview - leave a review on a recipe's details page
-        [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddReview(ReviewFormViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                // The form lives on the Details page; pass the error back via TempData.
-                TempData["ReviewError"] = "Please pick a rating from 1 to 5 and keep the comment under 1000 characters.";
-                return RedirectToAction(nameof(Details), new { id = model.RecipeId });
-            }
-
-            var user = await userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return Challenge();
-            }
-
-            bool success = await recipeService.AddReviewAsync(model, user.Id, user.DisplayName);
-            if (!success)
-            {
-                return NotFound();
-            }
-
-            return RedirectToAction(nameof(Details), new { id = model.RecipeId });
         }
 
         // ----- helpers -----

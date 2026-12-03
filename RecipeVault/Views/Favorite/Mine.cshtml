@@ -1,0 +1,32 @@
+@model RecipeVault.ViewModels.Favorite.FavoriteListViewModel
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div class="section-heading mb-0">
+        <span class="section-heading__eyebrow">Mes favoris</span>
+        <h1 class="section-heading__title">My Favorites</h1>
+        <p class="text-muted mb-0">@Model.TotalCount saved recipe@(Model.TotalCount == 1 ? "" : "s"), newest first.</p>
+    </div>
+    <a asp-controller="Recipe" asp-action="Index" class="btn btn-outline-primary">Browse all recipes</a>
+</div>
+
+@if (!Model.Recipes.Any())
+{
+    <div class="menu-empty text-center py-5">
+        <div style="font-size: 4rem;">🤍</div>
+        <h4 class="mt-3">Nothing saved yet</h4>
+        <p class="text-muted">Open a recipe and press the heart to keep it here.</p>
+        <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary">Find something to cook</a>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var recipe in Model.Recipes)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <partial name="_RecipeCardPartial" model="recipe" />
+        </div>
+    }
+</div>

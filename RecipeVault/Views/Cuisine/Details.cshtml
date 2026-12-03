@@ -1,0 +1,46 @@
+@model RecipeVault.ViewModels.Cuisine.CuisineDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    int count = Model.Recipes.Count();
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Cuisines</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div class="section-heading mb-0">
+        <span class="section-heading__eyebrow">Cuisine</span>
+        <h1 class="section-heading__title">@Model.Name</h1>
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="text-muted mb-0">@Model.Description</p>
+        }
+        <p class="text-muted small mb-0">@count recipe@(count == 1 ? "" : "s")</p>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Recipe" asp-action="Create" class="btn btn-success">+ Add a @Model.Name recipe</a>
+    }
+</div>
+
+@if (!Model.Recipes.Any())
+{
+    <div class="menu-empty text-center py-5">
+        <div style="font-size: 4rem;">🍳</div>
+        <h4 class="mt-3">No @Model.Name recipes yet</h4>
+        <p class="text-muted">Be the first to add one!</p>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var recipe in Model.Recipes)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <partial name="_RecipeCardPartial" model="recipe" />
+        </div>
+    }
+</div>
