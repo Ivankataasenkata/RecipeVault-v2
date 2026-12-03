@@ -271,6 +271,24 @@ namespace RecipeVault.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecipeVault.Models.Favorite", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "RecipeId");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("RecipeVault.Models.Ingredient", b =>
                 {
                     b.Property<int>("Id")
@@ -791,6 +809,25 @@ namespace RecipeVault.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RecipeVault.Models.Favorite", b =>
+                {
+                    b.HasOne("RecipeVault.Models.Recipe", "Recipe")
+                        .WithMany("Favorites")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecipeVault.Models.ApplicationUser", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("RecipeVault.Models.Recipe", b =>
                 {
                     b.HasOne("RecipeVault.Models.ApplicationUser", "Author")
@@ -848,6 +885,8 @@ namespace RecipeVault.Migrations
 
             modelBuilder.Entity("RecipeVault.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("Favorites");
+
                     b.Navigation("Recipes");
 
                     b.Navigation("Reviews");
@@ -865,6 +904,8 @@ namespace RecipeVault.Migrations
 
             modelBuilder.Entity("RecipeVault.Models.Recipe", b =>
                 {
+                    b.Navigation("Favorites");
+
                     b.Navigation("RecipeIngredients");
 
                     b.Navigation("Reviews");

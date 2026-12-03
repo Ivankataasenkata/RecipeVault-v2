@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Models;
 
@@ -16,6 +16,7 @@ namespace RecipeVault.Data
         public DbSet<Ingredient> Ingredients {get; set;} = null!;
         public DbSet<RecipeIngredient> RecipeIngredients {get; set;} = null!;
         public DbSet<Review> Reviews { get; set; } = null!;
+        public DbSet<Favorite> Favorites { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +38,24 @@ namespace RecipeVault.Data
                 .WithMany(u => u.Reviews)
                 .HasForeignKey(rv => rv.UserId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // A user can bookmark a recipe only once.
+            modelBuilder.Entity<Favorite>()
+                .HasKey(f => new { f.UserId, f.RecipeId });
+
+            // Removing a recipe removes its bookmarks; removing a user removes theirs.
+            // (User -> Recipe is Restrict, so there is still a single cascade path to Favorites.)
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.Recipe)
+                .WithMany(r => r.Favorites)
+                .HasForeignKey(f => f.RecipeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.User)
+                .WithMany(u => u.Favorites)
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             SeedData(modelBuilder);
         }

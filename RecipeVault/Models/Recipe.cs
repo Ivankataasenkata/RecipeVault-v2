@@ -47,5 +47,7 @@ namespace RecipeVault.Models
         public virtual ICollection<RecipeIngredient> RecipeIngredients { get; set; } = new HashSet<RecipeIngredient>();
 
         public virtual ICollection<Review> Reviews { get; set; } = new HashSet<Review>();
+
+        public virtual ICollection<Favorite> Favorites { get; set; } = new HashSet<Favorite>();
     }
 }
