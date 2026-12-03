@@ -31,6 +31,11 @@ namespace RecipeVault.ViewModels.Recipe
 
         public double AverageRating { get; set; }
 
+        // How many users bookmarked the recipe, and whether the current one did (set by the controller).
+        public int FavoriteCount { get; set; }
+
+        public bool IsFavorite { get; set; }
+
         public ICollection<ReviewViewModel> Reviews { get; set; } = new List<ReviewViewModel>();
     }
 }

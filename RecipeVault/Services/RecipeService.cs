@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Data;
 using RecipeVault.Models;
@@ -16,20 +15,6 @@ namespace RecipeVault.Services
         {
             this.dbContext = dbContext;
         }
-
-        // Single projection used by every list-style query so the card data is always shaped the same way.
-        private static readonly Expression<Func<Recipe, RecipeAllViewModel>> ToCard = r => new RecipeAllViewModel
-        {
-            Id = r.Id,
-            Title = r.Title,
-            ImageUrl = r.ImageUrl,
-            PrepTimeMinutes = r.PrepTimeMinutes,
-            Difficulty = r.Difficulty.ToString(),
-            CuisineName = r.Cuisine.Name,
-            AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
-            ReviewCount = r.Reviews.Count(),
-            AuthorId = r.AuthorId
-        };
 
         public async Task<WelcomeViewModel> GetWelcomeAsync(int topRatedCount, int reviewCount)
         {
@@ -75,12 +60,13 @@ namespace RecipeVault.Services
                 query = query.Where(r =>
                     EF.Functions.Like(r.Title, pattern) ||
                     EF.Functions.Like(r.Description, pattern) ||
-                    EF.Functions.Like(r.Cuisine.Name, pattern));
+                    EF.Functions.Like(r.Cuisine.Name, pattern) ||
+                    r.RecipeIngredients.Any(ri => EF.Functions.Like(ri.Ingredient.Name, pattern)));
             }
 
             var recipes = await query
                 .OrderByDescending(r => r.CreatedOn)
-                .Select(ToCard)
+                .Select(RecipeProjections.ToCard)
                 .ToListAsync();
 
             return new RecipeAllQueryModel
@@ -97,7 +83,7 @@ namespace RecipeVault.Services
                 .AsNoTracking()
                 .OrderByDescending(r => r.CreatedOn)
                 .Take(count)
-                .Select(ToCard)
+                .Select(RecipeProjections.ToCard)
                 .ToListAsync();
         }
 
@@ -110,7 +96,7 @@ namespace RecipeVault.Services
                 .ThenByDescending(r => r.Reviews.Count())
                 .ThenByDescending(r => r.CreatedOn)
                 .Take(count)
-                .Select(ToCard)
+                .Select(RecipeProjections.ToCard)
                 .ToListAsync();
         }
 
@@ -137,11 +123,14 @@ namespace RecipeVault.Services
                         .Select(ri => ri.Quantity + " " + ri.Ingredient.Name)
                         .ToList(),
                     AverageRating = r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0,
+                    FavoriteCount = r.Favorites.Count(),
                     Reviews = r.Reviews
                         .OrderByDescending(rv => rv.CreatedOn)
                         .Select(rv => new ReviewViewModel
                         {
+                            Id = rv.Id,
                             AuthorName = rv.AuthorName,
+                            UserId = rv.UserId,
                             Rating = rv.Rating,
                             Comment = rv.Comment,
                             CreatedOn = rv.CreatedOn
@@ -245,28 +234,6 @@ namespace RecipeVault.Services
             }
 
             dbContext.Recipes.Remove(recipe);
-            await dbContext.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<bool> AddReviewAsync(ReviewFormViewModel model, string userId, string authorName)
-        {
-            bool recipeExists = await dbContext.Recipes.AnyAsync(r => r.Id == model.RecipeId);
-            if (!recipeExists)
-            {
-                return false;
-            }
-
-            dbContext.Reviews.Add(new Review
-            {
-                RecipeId = model.RecipeId,
-                UserId = userId,
-                AuthorName = authorName,
-                Rating = model.Rating,
-                Comment = model.Comment,
-                CreatedOn = DateTime.UtcNow
-            });
-
             await dbContext.SaveChangesAsync();
             return true;
         }
