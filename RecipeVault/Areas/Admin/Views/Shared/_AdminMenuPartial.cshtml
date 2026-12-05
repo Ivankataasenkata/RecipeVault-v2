@@ -1,0 +1,24 @@
+@*
+    Section menu of the Admin area. Links stay inside the area because the
+    "Admin" area value is ambient for every view rendered under Areas/Admin.
+*@
+@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    string ActiveClass(string controller) => controller == currentController ? "active" : "";
+}
+
+<ul class="nav nav-pills admin-menu mb-4">
+    <li class="nav-item">
+        <a class="nav-link @ActiveClass("Dashboard")" asp-controller="Dashboard" asp-action="Index">📊 Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ActiveClass("Cuisine")" asp-controller="Cuisine" asp-action="Index">🌍 Cuisines</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ActiveClass("Ingredient")" asp-controller="Ingredient" asp-action="Index">🥕 Ingredients</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ActiveClass("User")" asp-controller="User" asp-action="Index">👥 Users</a>
+    </li>
+</ul>

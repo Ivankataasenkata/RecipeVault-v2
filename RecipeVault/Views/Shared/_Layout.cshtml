@@ -39,6 +39,12 @@
                                 <a class="nav-link" asp-area="" asp-controller="Favorite" asp-action="Mine">♥ My Favorites</a>
                             </li>
                         }
+                        @if (User.IsInRole(AdministratorRoleName))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">⚙ Admin</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
