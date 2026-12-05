@@ -1,0 +1,20 @@
+@model RecipeVault.ViewModels.Ingredient.IngredientFormViewModel
+@{
+    ViewData["Title"] = "New Ingredient";
+}
+
+<h1>New ingredient</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <partial name="_IngredientFormPartial" model="Model" />
+            <button type="submit" class="btn btn-success">Create</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,13 @@
+@model RecipeVault.ViewModels.Ingredient.IngredientFormViewModel
+@{
+    ViewData["Title"] = "Delete Ingredient";
+    int id = (int)ViewData["Id"]!;
+}
+
+<h1 class="text-danger">Delete ingredient?</h1>
+<p>Are you sure you want to permanently delete <strong>@Model.Name</strong>? If a recipe still uses it, the delete will be refused.</p>
+
+<form asp-action="Delete" asp-route-id="@id" method="post">
+    <button type="submit" class="btn btn-danger">Yes, delete it</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

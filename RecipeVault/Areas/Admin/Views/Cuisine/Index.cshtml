@@ -1,0 +1,44 @@
+@model IEnumerable<RecipeVault.ViewModels.Cuisine.CuisineAllViewModel>
+@{
+    ViewData["Title"] = "Manage Cuisines";
+}
+
+<div class="section-heading mb-3">
+    <span class="section-heading__eyebrow">Back office</span>
+    <h1 class="section-heading__title">Cuisines</h1>
+    <p class="text-muted mb-0">@Model.Count() cuisine@(Model.Count() == 1 ? "" : "s"). A cuisine with recipes cannot be deleted.</p>
+</div>
+
+<partial name="_AdminMenuPartial" />
+
+<div class="d-flex justify-content-end mb-3">
+    <a asp-action="Create" class="btn btn-success">+ New cuisine</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Description</th>
+                <th scope="col" class="text-end">Recipes</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cuisine in Model)
+            {
+                <tr>
+                    <td><strong>@cuisine.Name</strong></td>
+                    <td class="text-muted">@(cuisine.Description ?? "—")</td>
+                    <td class="text-end"><span class="badge text-bg-secondary">@cuisine.RecipeCount</span></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-area="" asp-controller="Cuisine" asp-action="Details" asp-route-id="@cuisine.Id" class="btn btn-outline-secondary btn-sm">View</a>
+                        <a asp-action="Edit" asp-route-id="@cuisine.Id" class="btn btn-outline-primary btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@cuisine.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
