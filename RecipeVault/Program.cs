@@ -51,9 +51,14 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
+// Friendly error pages in every environment: unhandled exceptions render ServerError,
+// empty error responses (404, 403, 400, ...) re-execute through Home/StatusCodeError
+// so the original status code is kept while a styled page is returned.
+app.UseExceptionHandler("/Home/Error");
+app.UseStatusCodePagesWithReExecute("/Home/StatusCodeError/{0}");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }

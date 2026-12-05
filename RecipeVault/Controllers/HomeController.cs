@@ -1,7 +1,5 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RecipeVault.Models;
 using RecipeVault.Services.Interfaces;
 
 namespace RecipeVault.Controllers;
@@ -36,9 +34,26 @@ public class HomeController : Controller
         return View();
     }
 
+    // Reached through UseExceptionHandler when an unhandled exception escapes an action.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        Response.StatusCode = StatusCodes.Status500InternalServerError;
+        return View("ServerError");
+    }
+
+    // Reached through UseStatusCodePagesWithReExecute for responses with no body
+    // (NotFound() from a controller, an unknown URL, a 403 from a filter, ...).
+    // The explicit route is needed because the default route would bind the segment as "id".
+    [Route("Home/StatusCodeError/{code:int}")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult StatusCodeError(int code)
+    {
+        // Keep the original status code on the response (a styled 404 must still be a 404).
+        Response.StatusCode = code is >= 400 and <= 599 ? code : StatusCodes.Status500InternalServerError;
+
+        return code == StatusCodes.Status404NotFound
+            ? View("NotFound")
+            : View("ServerError");
     }
 }
