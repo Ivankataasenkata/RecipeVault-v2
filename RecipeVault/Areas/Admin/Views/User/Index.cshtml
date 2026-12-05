@@ -1,0 +1,73 @@
+@using System.Security.Claims
+@model IEnumerable<UserListViewModel>
+@{
+    ViewData["Title"] = "Manage Users";
+    string? currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="section-heading mb-3">
+    <span class="section-heading__eyebrow">Back office</span>
+    <h1 class="section-heading__title">Users</h1>
+    <p class="text-muted mb-0">@Model.Count() registered user@(Model.Count() == 1 ? "" : "s"). Administrators can manage every recipe, review, cuisine and ingredient.</p>
+</div>
+
+<partial name="_AdminMenuPartial" />
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col" class="text-end">Recipes</th>
+                <th scope="col" class="text-end">Reviews</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                bool isSelf = user.Id == currentUserId;
+                <tr>
+                    <td>
+                        <strong>@user.DisplayName</strong>
+                        @if (isSelf)
+                        {
+                            <span class="badge text-bg-light text-muted ms-1">you</span>
+                        }
+                    </td>
+                    <td class="text-muted">@user.Email</td>
+                    <td>
+                        @if (user.IsAdministrator)
+                        {
+                            <span class="badge bg-warning text-dark">Administrator</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">User</span>
+                        }
+                    </td>
+                    <td class="text-end">@user.RecipeCount</td>
+                    <td class="text-end">@user.ReviewCount</td>
+                    <td class="text-end">
+                        @if (user.IsAdministrator)
+                        {
+                            <form asp-action="RemoveAdmin" asp-route-id="@user.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Remove the administrator role from @user.DisplayName?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" disabled="@isSelf"
+                                        title="@(isSelf ? "You cannot demote yourself" : "Revoke administrator role")">Remove admin</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="MakeAdmin" asp-route-id="@user.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Make admin</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
