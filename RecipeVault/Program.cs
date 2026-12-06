@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RecipeVault.Data;
 using RecipeVault.Data.Seed;
@@ -29,8 +30,13 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// MVC + Razor Pages (the Identity UI is built on Razor Pages)
-builder.Services.AddControllersWithViews();
+// MVC + Razor Pages (the Identity UI is built on Razor Pages).
+// Every unsafe request (POST/PUT/DELETE) to a controller must carry a valid anti-forgery
+// token; the form tag helper emits it automatically, favorites.js forwards the form's token.
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 builder.Services.AddRazorPages();
 
 // Application services
