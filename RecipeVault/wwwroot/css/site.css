@@ -744,3 +744,20 @@ a:hover {
     letter-spacing: .08em;
     font-size: .8rem;
 }
+
+/* ---------- Recipe list filters & pagination ---------- */
+.filter-bar {
+    background: #fff;
+    border: 1px solid var(--rv-stone);
+    border-radius: .75rem;
+    padding: 1rem;
+}
+
+.pagination .page-link {
+    color: var(--rv-teal);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--rv-teal);
+    border-color: var(--rv-teal);
+}

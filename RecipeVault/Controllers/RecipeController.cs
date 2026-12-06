@@ -21,11 +21,11 @@ namespace RecipeVault.Controllers
             this.favoriteService = favoriteService;
         }
 
-        // GET: /Recipe?searchTerm=pasta
+        // GET: /Recipe?searchTerm=pasta&cuisineId=2&difficulty=Easy&sorting=HighestRated&currentPage=2
         [AllowAnonymous]
-        public async Task<IActionResult> Index(string? searchTerm)
+        public async Task<IActionResult> Index([FromQuery] RecipeAllQueryModel query)
         {
-            var model = await recipeService.GetAllAsync(searchTerm);
+            var model = await recipeService.GetAllAsync(query);
             return View(model);
         }
 

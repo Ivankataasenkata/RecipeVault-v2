@@ -1,0 +1,40 @@
+@model RecipeVault.ViewModels.Recipe.RecipeAllQueryModel
+@*
+    Prev / 1 2 3 / Next for the recipe list. Every link carries the current
+    search, filter and sort values so paging never loses them.
+*@
+@{
+    Dictionary<string, string> RouteFor(int page)
+    {
+        var values = new Dictionary<string, string> { ["currentPage"] = page.ToString() };
+        if (!string.IsNullOrEmpty(Model.SearchTerm)) { values["searchTerm"] = Model.SearchTerm; }
+        if (Model.CuisineId.HasValue) { values["cuisineId"] = Model.CuisineId.Value.ToString(); }
+        if (Model.Difficulty.HasValue) { values["difficulty"] = Model.Difficulty.Value.ToString(); }
+        if (Model.Sorting != RecipeVault.ViewModels.Recipe.RecipeSorting.Newest) { values["sorting"] = Model.Sorting.ToString(); }
+        return values;
+    }
+
+    bool hasPrevious = Model.CurrentPage > 1;
+    bool hasNext = Model.CurrentPage < Model.TotalPages;
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Recipe pages" class="mt-4">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item @(hasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(Model.CurrentPage - 1)" aria-label="Previous">&laquo; Prev</a>
+            </li>
+            @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                bool isCurrent = pageNumber == Model.CurrentPage;
+                <li class="page-item @(isCurrent ? "active" : "")" aria-current="@(isCurrent ? "page" : null)">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(pageNumber)">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(Model.CurrentPage + 1)" aria-label="Next">Next &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

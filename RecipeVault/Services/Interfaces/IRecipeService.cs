@@ -8,8 +8,9 @@ namespace RecipeVault.Services.Interfaces
         // Data for the public welcome page: counts, cuisines, top-rated recipes, latest reviews.
         Task<WelcomeViewModel> GetWelcomeAsync(int topRatedCount, int reviewCount);
 
-        // Recipe list, optionally narrowed by a free-text search over title, description, cuisine and ingredients.
-        Task<RecipeAllQueryModel> GetAllAsync(string? searchTerm);
+        // One page of the recipe list: free-text search over title, description, cuisine and
+        // ingredients, cuisine and difficulty filters, sort order and paging. Fills and returns the query model.
+        Task<RecipeAllQueryModel> GetAllAsync(RecipeAllQueryModel query);
 
         Task<IEnumerable<RecipeAllViewModel>> GetLatestAsync(int count);
 

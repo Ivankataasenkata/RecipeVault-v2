@@ -48,33 +48,61 @@ namespace RecipeVault.Services
             };
         }
 
-        public async Task<RecipeAllQueryModel> GetAllAsync(string? searchTerm)
+        public async Task<RecipeAllQueryModel> GetAllAsync(RecipeAllQueryModel query)
         {
-            IQueryable<Recipe> query = dbContext.Recipes.AsNoTracking();
+            IQueryable<Recipe> recipes = dbContext.Recipes.AsNoTracking();
 
-            string? term = searchTerm?.Trim();
+            string? term = query.SearchTerm?.Trim();
             if (!string.IsNullOrEmpty(term))
             {
                 // EF turns this into a parameterised LIKE, so user input never reaches SQL as text.
                 string pattern = $"%{term}%";
-                query = query.Where(r =>
+                recipes = recipes.Where(r =>
                     EF.Functions.Like(r.Title, pattern) ||
                     EF.Functions.Like(r.Description, pattern) ||
                     EF.Functions.Like(r.Cuisine.Name, pattern) ||
                     r.RecipeIngredients.Any(ri => EF.Functions.Like(ri.Ingredient.Name, pattern)));
             }
 
-            var recipes = await query
-                .OrderByDescending(r => r.CreatedOn)
+            if (query.CuisineId.HasValue)
+            {
+                recipes = recipes.Where(r => r.CuisineId == query.CuisineId.Value);
+            }
+
+            if (query.Difficulty.HasValue)
+            {
+                recipes = recipes.Where(r => r.Difficulty == query.Difficulty.Value);
+            }
+
+            recipes = query.Sorting switch
+            {
+                RecipeSorting.Oldest => recipes.OrderBy(r => r.CreatedOn),
+                RecipeSorting.TitleAsc => recipes.OrderBy(r => r.Title),
+                RecipeSorting.Quickest => recipes.OrderBy(r => r.PrepTimeMinutes).ThenBy(r => r.Title),
+                RecipeSorting.HighestRated => recipes
+                    .OrderByDescending(r => r.Reviews.Any() ? r.Reviews.Average(rv => (double)rv.Rating) : 0)
+                    .ThenByDescending(r => r.Reviews.Count())
+                    .ThenByDescending(r => r.CreatedOn),
+                _ => recipes.OrderByDescending(r => r.CreatedOn)
+            };
+
+            int total = await recipes.CountAsync();
+
+            // Keep the page inside 1..TotalPages so a stale or hand-edited URL still shows recipes.
+            int lastPage = Math.Max(1, (int)Math.Ceiling(total / (double)RecipeAllQueryModel.RecipesPerPage));
+            int page = Math.Clamp(query.CurrentPage, 1, lastPage);
+
+            query.SearchTerm = term;
+            query.CurrentPage = page;
+            query.TotalRecipes = total;
+            query.Recipes = await recipes
+                .Skip((page - 1) * RecipeAllQueryModel.RecipesPerPage)
+                .Take(RecipeAllQueryModel.RecipesPerPage)
                 .Select(RecipeProjections.ToCard)
                 .ToListAsync();
+            query.Cuisines = await GetCuisinesAsync();
 
-            return new RecipeAllQueryModel
-            {
-                SearchTerm = term,
-                TotalRecipes = recipes.Count,
-                Recipes = recipes
-            };
+            return query;
         }
 
         public async Task<IEnumerable<RecipeAllViewModel>> GetLatestAsync(int count)
