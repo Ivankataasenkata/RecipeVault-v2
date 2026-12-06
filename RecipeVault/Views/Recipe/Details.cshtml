@@ -31,14 +31,17 @@
         <div class="mb-4">
             @if (isSignedIn)
             {
-                <form asp-controller="Favorite" asp-action="Toggle" method="post" class="d-inline">
+                @* favorites.js submits this form with fetch and updates the button in place;
+                   without JavaScript it still works as a normal POST + redirect. *@
+                <form asp-controller="Favorite" asp-action="Toggle" method="post" class="d-inline" data-favorite-form>
                     <input type="hidden" name="recipeId" value="@Model.Id" />
                     <input type="hidden" name="returnUrl" value="@detailsUrl" />
                     <button type="submit" class="btn heart-btn @(Model.IsFavorite ? "is-active" : "")"
-                            title="@(Model.IsFavorite ? "Remove from favourites" : "Save to favourites")">
-                        <span class="heart-btn__icon">@(Model.IsFavorite ? "♥" : "♡")</span>
-                        @(Model.IsFavorite ? "Saved" : "Save to favourites")
-                        <span class="heart-btn__count">@Model.FavoriteCount</span>
+                            title="@(Model.IsFavorite ? "Remove from favourites" : "Save to favourites")"
+                            aria-pressed="@(Model.IsFavorite ? "true" : "false")">
+                        <span class="heart-btn__icon" data-favorite-icon>@(Model.IsFavorite ? "♥" : "♡")</span>
+                        <span data-favorite-label>@(Model.IsFavorite ? "Saved" : "Save to favourites")</span>
+                        <span class="heart-btn__count" data-favorite-count>@Model.FavoriteCount</span>
                     </button>
                 </form>
             }
@@ -161,3 +164,7 @@
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script src="~/js/favorites.js" asp-append-version="true"></script>
+}

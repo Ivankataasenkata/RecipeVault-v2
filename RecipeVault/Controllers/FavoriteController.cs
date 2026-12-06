@@ -23,7 +23,10 @@ namespace RecipeVault.Controllers
             return View(model);
         }
 
-        // POST: /Favorite/Toggle - add or remove the bookmark, then return to where the user was.
+        // POST: /Favorite/Toggle - add or remove the bookmark.
+        // Called by favorites.js with fetch (answered with JSON, no reload) and, when
+        // JavaScript is unavailable, by the plain form (answered with a redirect).
+        // The anti-forgery token is required either way.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Toggle(int recipeId, string? returnUrl)
@@ -32,6 +35,12 @@ namespace RecipeVault.Controllers
             if (isFavorite == null)
             {
                 return NotFound();
+            }
+
+            if (IsAjaxRequest())
+            {
+                int count = await favoriteService.CountForRecipeAsync(recipeId);
+                return Json(new { isFavorite = isFavorite.Value, count });
             }
 
             TempData["Info"] = isFavorite.Value
@@ -50,6 +59,11 @@ namespace RecipeVault.Controllers
         private string GetUserId()
         {
             return User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        }
+
+        private bool IsAjaxRequest()
+        {
+            return Request.Headers.XRequestedWith == "XMLHttpRequest";
         }
     }
 }
