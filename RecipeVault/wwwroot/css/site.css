@@ -761,3 +761,19 @@ a:hover {
     background-color: var(--rv-teal);
     border-color: var(--rv-teal);
 }
+
+/* ---------- Shopping list (Local Storage) ---------- */
+#addToShoppingList.is-added {
+    border-color: var(--rv-teal);
+    color: var(--rv-teal);
+    background: var(--rv-teal-light);
+}
+
+.shopping-card .card-header {
+    background: var(--rv-cream);
+}
+
+.shopping-card .form-check-input:checked {
+    background-color: var(--rv-teal);
+    border-color: var(--rv-teal);
+}

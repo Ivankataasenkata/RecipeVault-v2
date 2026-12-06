@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Shopping List";
+}
+
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div class="section-heading mb-0">
+        <span class="section-heading__eyebrow">La liste de courses</span>
+        <h1 class="section-heading__title">Shopping List</h1>
+        <p class="text-muted mb-0">
+            Ingredients you added from recipes. Saved in this browser only (Local Storage), so nothing is sent to the server.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Recipe" asp-action="Index" class="btn btn-outline-primary">Find more recipes</a>
+        <button type="button" class="btn btn-outline-danger" id="shoppingClear" hidden>Clear list</button>
+    </div>
+</div>
+
+<div class="menu-empty text-center py-5" id="shoppingEmpty">
+    <div style="font-size: 4rem;">🧺</div>
+    <h4 class="mt-3">Your basket is empty</h4>
+    <p class="text-muted">Open a recipe and press “Add ingredients to shopping list”.</p>
+    <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary">Browse recipes</a>
+</div>
+
+<p class="text-muted small" id="shoppingSummary" hidden></p>
+
+@* One card per recipe is rendered here by shopping-list.js from Local Storage. *@
+<div class="row g-4" id="shoppingList"></div>
+
+@section Scripts {
+    <script src="~/js/shopping-list.js" asp-append-version="true"></script>
+}

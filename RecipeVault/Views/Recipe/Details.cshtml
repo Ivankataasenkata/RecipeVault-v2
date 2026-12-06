@@ -60,9 +60,19 @@
             <ul>
                 @foreach (var ingredient in Model.Ingredients)
                 {
-                    <li>@ingredient</li>
+                    <li data-ingredient>@ingredient</li>
                 }
             </ul>
+            @* Bonus: HTML5 Local Storage. shopping-list.js copies the ingredients above into the browser's shopping list. *@
+            <p>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="addToShoppingList"
+                        data-recipe-id="@Model.Id" data-recipe-title="@Model.Title" data-recipe-url="@detailsUrl">
+                    🧺 Add ingredients to shopping list
+                </button>
+                <small class="text-muted ms-2" id="shoppingFeedback" hidden>
+                    Saved in this browser. <a asp-controller="ShoppingList" asp-action="Index">Open the shopping list</a>
+                </small>
+            </p>
         }
         else
         {
@@ -167,4 +177,5 @@
 
 @section Scripts {
     <script src="~/js/favorites.js" asp-append-version="true"></script>
+    <script src="~/js/shopping-list.js" asp-append-version="true"></script>
 }
