@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Coverage settings: run `dotnet test` with the "XPlat Code Coverage" collector and this
+  file as the settings file (see README, "Tests & Coverage"). EF Core migrations, the Identity
+  Razor pages and Razor-generated view classes are excluded: they are generated or framework
+  code, not application logic, and would only dilute the number that matters (Services/Controllers).
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <ExcludeByFile>**/Migrations/*.cs,**/*.cshtml</ExcludeByFile>
+          <Exclude>[RecipeVault]RecipeVault.Migrations.*,[RecipeVault]AspNetCoreGeneratedDocument.*,[RecipeVault]RecipeVault.Areas.Identity.*</Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
