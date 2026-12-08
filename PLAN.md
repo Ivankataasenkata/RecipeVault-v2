@@ -18,7 +18,7 @@
 
 ---
 
-## Ден 1 – вт. 2 дек.: ASP.NET Identity + роли + собственост на рецепти
+## Ден 1 – вт. 2 дек.: ASP.NET Identity + роли + собственост на рецепти ✅ ГОТОВО 2 дек.
 1. Пакети (в папка RecipeVault):
    `dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore`
    `dotnet add package Microsoft.AspNetCore.Identity.UI`
@@ -57,7 +57,7 @@
 
 Комити (4): "Add Favorite entity and migration", "Extract cuisine, ingredient, review and favorite services", "Add Cuisine, Ingredient, Review and Favorite controllers with views", "Add navigation links for new sections".
 
-## Ден 3 – чт. 4 дек.: MVC Area "Admin"
+## Ден 3 – чт. 4 дек.: MVC Area "Admin" ✅ ГОТОВО 5 дек.
 1. Структура: Areas/Admin/Controllers, Areas/Admin/Views/{Dashboard,Cuisine,Ingredient,User}, Areas/Admin/Views/_ViewImports.cshtml и _ViewStart.cshtml (Layout = "~/Views/Shared/_Layout.cshtml" или отделен _AdminLayout с ляво меню).
 2. Areas/Admin/Controllers/BaseAdminController.cs: [Area("Admin")] [Authorize(Roles = "Administrator")] – всички админ контролери го наследяват.
 3. DashboardController (Index: брой рецепти/потребители/ревюта/кухни), CuisineController (пълен CRUD), IngredientController (пълен CRUD), UserController (Index – потребители с роли; MakeAdmin / RemoveAdmin [POST] чрез UserManager/RoleManager).
@@ -68,7 +68,7 @@
 
 Комити (3): "Add Admin area with dashboard and base controller", "Add cuisine and ingredient management in Admin area", "Add user and role management in Admin area".
 
-## Ден 4 – пт. 5 дек.: търсене, филтри, пагинация, AJAX, грешки, сигурност, бонус Local Storage
+## Ден 4 – пт. 5 дек.: търсене, филтри, пагинация, AJAX, грешки, сигурност, бонус Local Storage ✅ ГОТОВО 5–6 дек.
 (Направено още на 2 дек.: RecipeAllQueryModel със SearchTerm + TotalRecipes, RecipeService.GetAllAsync(searchTerm) с EF.Functions.Like по Title/Description/Cuisine, търсачка в Recipe/Index и в hero-то на Welcome. Остава да се разшири с филтри/сортиране/пагинация.)
 1. ViewModels/Recipe/RecipeAllQueryModel.cs: string? SearchTerm; int? CuisineId; Difficulty? Difficulty; RecipeSorting Sorting (Newest, Oldest, TitleAsc, HighestRated); int CurrentPage = 1; const int RecipesPerPage = 6; int TotalRecipes; IEnumerable<RecipeAllViewModel> Recipes; IEnumerable<CuisineDropdownViewModel> Cuisines.
 2. RecipeService.AllAsync(RecipeAllQueryModel q): Where по Title/Description (EF.Functions.Like с параметър), CuisineId, Difficulty; OrderBy според Sorting; Skip((CurrentPage-1)*RecipesPerPage).Take(RecipesPerPage); връща и TotalRecipes.
@@ -85,7 +85,7 @@
 
 Комити (4): "Add search, filtering, sorting and pagination to recipe list", "Add custom 404 and 500 error pages", "Add AJAX favorite toggle with anti-forgery protection", "Add Local Storage shopping list".
 
-## Ден 5 – сб. 6 дек.: Unit тестове (>= 65% покритие на Services)
+## Ден 5 – сб. 6 дек.: Unit тестове (>= 65% покритие на Services) ✅ ГОТОВО 7 дек. (126 теста, Services 100%, общо 82%)
 1. От FinalProject:
    ```
    dotnet new xunit -n RecipeVault.Tests
@@ -122,7 +122,7 @@
 3. Последен комит "Add demo video link and final documentation touches", git push, провери на GitHub, че README се рендира, submit линка.
 
 ## Проверка на изискванията (за накрая)
-- [x] >=10 views (15)  - [x] >=5 модела (7)  - [x] >=5 контролера (6)  - [ ] sections + partials  - [ ] SQL Server + EF Core  - [ ] Area Admin
-- [x] Identity с роли User/Administrator  - [ ] AJAX  - [ ] тестове >=65% Services  - [ ] 404 + 500 custom views
-- [ ] escape на HTML  - [x] DI  - [ ] пагинация  - [x] търсене/филтър (базово)  - [x] seed  - [ ] AntiForgery/XSS/SQLi/tampering
-- [ ] README пълен  - [ ] >=30 комита в >=7 дни  - [ ] бонус видео  - [ ] бонус Local Storage
+- [x] >=10 views (15)  - [x] >=5 модела (7)  - [x] >=5 контролера (6)  - [x] sections + partials  - [x] SQL Server + EF Core  - [x] Area Admin
+- [x] Identity с роли User/Administrator  - [x] AJAX  - [x] тестове >=65% Services (126 теста, Services 100%)  - [x] 404 + 500 custom views
+- [x] escape на HTML  - [x] DI  - [x] пагинация  - [x] търсене/филтър/сортиране  - [x] seed  - [x] AntiForgery/XSS/SQLi/tampering
+- [x] README пълен  - [x] >=30 комита в >=7 дни (40+ комита, 11 дни)  - [ ] бонус видео  - [x] бонус Local Storage
